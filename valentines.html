@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>happyvalentinesday! ♡</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Arial', sans-serif;
+      background: radial-gradient(circle at top, #fff0f5, #ffdee9);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      overflow: hidden; /* Keeps hearts from creating scrollbars */
+    }
+
+    .card {
+      background: white;
+      border-radius: 30px;
+      padding: 40px 30px;
+      width: 360px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(255, 105, 180, 0.3);
+      position: relative;
+      z-index: 10;
+    }
+
+    h1 { font-size: 1.8rem; color: #ff4d88; margin-bottom: 10px; }
+    p { font-size: 1rem; color: #666; line-height: 1.6; }
+
+    /* Button Styling */
+    .primary {
+      background: linear-gradient(135deg, #ff4d88, #ff85ad);
+      color: white;
+      border: none;
+      border-radius: 20px;
+      padding: 15px 30px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: 0.3s;
+      box-shadow: 0 5px 15px rgba(255, 77, 136, 0.4);
+      position: relative;
+    }
+    
+    .primary:hover { transform: scale(1.05); }
+
+    /* Memory Grid */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .memory-box {
+      background: #fff0f5;
+      border: 2px dashed #ffb3d1;
+      border-radius: 15px;
+      padding: 20px;
+      cursor: pointer;
+      font-size: 1.5rem;
+      transition: 0.3s;
+    }
+    .memory-box.unlocked {
+      background: #ff4d88;
+      border-style: solid;
+      color: white;
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    /* Coupon Section */
+    .coupon {
+      border: 2px dashed #ff4d88;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 10px;
+      background: #fff9fb;
+      font-size: 0.9rem;
+    }
+
+    .hidden { display: none; }
+
+    /* Pop-out Heart Animation */
+    .heart-pop {
+      position: fixed;
+      color: #ff4d88;
+      pointer-events: none;
+      z-index: 999;
+      font-size: 20px;
+      animation: popOut 1s ease-out forwards;
+    }
+
+    @keyframes popOut {
+      0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+      100% { 
+        transform: translate(var(--x), var(--y)) scale(1.5) rotate(var(--r)); 
+        opacity: 0; 
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card" id="mainCard">
+    <div id="screen1">
+      <h1>Happy Valentines Day, baby!</h1>
+      <p>I made this for my favorite person in the whole world. Are you ready to see your surprises? ( ˶ˆ ☁︎ ˆ˵ )</p>
+      <button class="primary" 
+              onmousemove="spawnHoverHearts(event)" 
+              onclick="showScreen(2, event)">
+        Open The GIFT!! 💌
+      </button>
+    </div>
+
+    <div id="screen2" class="hidden">
+      <h1>Memory Lane...</h1>
+      <p>Here are some reasons why I love you!</p>
+      <div class="memory-grid">
+        <div class="memory-box" onclick="unlock(this, 'You love me unconditionally', event)">💖</div>
+        <div class="memory-box" onclick="unlock(this, 'You are always there for me', event)">💖</div>
+        <div class="memory-box" onclick="unlock(this, 'You never fail to make me smile', event)">💖</div>
+        <div class="memory-box" onclick="unlock(this, 'You make me feel special', event)">💖</div>
+      </div>
+      <button class="primary hidden" id="toCoupons" 
+              onmousemove="spawnHoverHearts(event)"
+              onclick="showScreen(3, event)">
+       ONE LAST SURPRISEEE! ✨
+      </button>
+    </div>
+
+    <div id="screen3" class="hidden">
+      <h1>LOVE COUPONS!!</h1>
+      <p>SO COOL RIGHT?</p>
+      
+      <div class="coupon">🎟️ <b>1million hugs and kisses</b></div>
+      <div class="coupon">🎟️ <b>10x cuddle time</b></div>
+      <div class="coupon">🎟️ <b>5x date night</b></div>
+
+      <p style="margin-top:20px; font-weight:bold; color:#ff4d88;">Happy 6 Months, Baby! I love you! ❤️</p>
+    </div>
+  </div>
+
+  <script>
+    let unlockedCount = 0;
+
+    function showScreen(num, event) {
+      if(event) burstHearts(event.clientX, event.clientY);
+      setTimeout(() => {
+        document.getElementById('screen1').classList.add('hidden');
+        document.getElementById('screen2').classList.add('hidden');
+        document.getElementById('screen3').classList.add('hidden');
+        document.getElementById('screen' + num).classList.remove('hidden');
+      }, 200);
+    }
+
+    function unlock(el, text, event) {
+      if (!el.classList.contains('unlocked')) {
+        burstHearts(event.clientX, event.clientY);
+        el.innerText = text;
+        el.classList.add('unlocked');
+        unlockedCount++;
+        
+        if (unlockedCount === 4) {
+          document.getElementById('toCoupons').classList.remove('hidden');
+        }
+      }
+    }
+
+    // Function for the "Click Burst"
+    function burstHearts(x, y) {
+      for (let i = 0; i < 12; i++) {
+        createHeart(x, y);
+      }
+    }
+
+    // Function for "Hover Trail"
+    function spawnHoverHearts(event) {
+        if(Math.random() > 0.8) { // Only spawn occasionally so it's not too much
+            createHeart(event.clientX, event.clientY);
+        }
+    }
+
+    function createHeart(x, y) {
+      const heart = document.createElement('div');
+      heart.className = 'heart-pop';
+      heart.innerText = ['💖', '💗', '💓', '💕', '❤️'][Math.floor(Math.random() * 5)];
+      
+      // Random direction for the heart to fly
+      const xMove = (Math.random() - 0.5) * 200 + 'px';
+      const yMove = (Math.random() - 0.5) * 200 + 'px';
+      const rotate = (Math.random() * 360) + 'deg';
+      
+      heart.style.setProperty('--x', xMove);
+      heart.style.setProperty('--y', yMove);
+      heart.style.setProperty('--r', rotate);
+      
+      heart.style.left = x + 'px';
+      heart.style.top = y + 'px';
+      
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 1000);
+    }
+  </script>
+</body>
+</html>
